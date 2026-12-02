@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Menu{% endblock %}
+{% block content %}
+<h1>Today's menu</h1>
+
+<form method="get" class="filters">
+  <div class="chips">
+    <a class="chip {% if not active_category %}on{% endif %}" href="{% url 'menu:list' %}">All</a>
+    {% for value, label in categories %}
+      <a class="chip {% if active_category == value %}on{% endif %}" href="?category={{ value }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  <div class="search">
+    {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+    <input type="search" name="q" value="{{ query }}" placeholder="Search the menu">
+    <button class="btn small" type="submit">Search</button>
+  </div>
+</form>
+
+{% if items %}
+<ul class="menu-list">
+  {% for item in items %}
+  <li class="menu-row {% if not item.is_available %}is-out{% endif %}">
+    <div class="menu-info">
+      <h2>{{ item.name }}</h2>
+      <p class="muted">{{ item.get_category_display }}{% if item.description %} — {{ item.description }}{% endif %}</p>
+    </div>
+    <div class="menu-price">₱{{ item.price }}</div>
+    <div class="menu-action">
+      {% if item.is_available and item.stock_quantity > 0 %}
+        <form method="post" action="{% url 'orders:cart_add' item.pk %}" class="inline-form">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="1" min="1" max="{{ item.stock_quantity }}" aria-label="Quantity for {{ item.name }}">
+          <button class="btn small" type="submit">Add to order</button>
+        </form>
+      {% else %}
+        <span class="badge out">Out of stock</span>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">Nothing on the menu matches that. Try another category or clear the search.</p>
+{% endif %}
+{% endblock %}

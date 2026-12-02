@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<h1>My orders</h1>
+{% if orders %}
+<table class="table">
+  <thead><tr><th>Order</th><th>Placed</th><th>Items</th><th class="num">Total</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for order in orders %}
+    <tr>
+      <td><a href="{% url 'orders:detail' order.pk %}">#{{ order.pk }}</a></td>
+      <td>{{ order.created_at|date:"M j, g:i A" }}</td>
+      <td>{% for line in order.items.all %}{{ line.quantity }} x {{ line.item_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td class="num">₱{{ order.total_amount }}</td>
+      <td><span class="badge s-{{ order.status|lower }}">{{ order.get_status_display }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">You haven't ordered yet. <a href="{% url 'menu:list' %}">Start with the menu</a>.</p>
+{% endif %}
+{% endblock %}
